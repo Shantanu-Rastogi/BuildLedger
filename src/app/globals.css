@@ -1,0 +1,538 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ Base */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink-900 antialiased;
+  }
+
+  ::selection {
+    background: rgba(238, 90, 31, 0.18);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.brand.500");
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ------------------------------------------------------------ Components */
+
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply inline-flex h-10 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-medium;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.25s,
+      transform 0.18s var(--ease-out), filter 0.2s;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .btn-primary {
+    @apply bg-ink-900 text-white;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(20, 19, 17, 0.2);
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-ink-800;
+  }
+  .btn-brand {
+    @apply text-white;
+    background: linear-gradient(180deg, #ee5a1f 0%, #d64810 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(114, 39, 18, 0.32),
+      0 10px 24px -10px rgba(238, 90, 31, 0.6);
+  }
+  .btn-brand:hover:not(:disabled) {
+    filter: brightness(1.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(114, 39, 18, 0.32),
+      0 14px 30px -10px rgba(238, 90, 31, 0.72);
+  }
+  .btn-secondary {
+    @apply border border-ink-200/90 bg-white text-ink-900;
+    box-shadow: 0 1px 2px rgba(20, 19, 17, 0.04);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    @apply border-ink-300 bg-ink-25;
+  }
+  .btn-ghost {
+    @apply text-ink-600;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    @apply bg-ink-100 text-ink-900;
+  }
+  .btn-sm {
+    @apply h-8 gap-1.5 rounded-lg px-3 text-[13px];
+  }
+  .btn-lg {
+    @apply h-12 rounded-2xl px-6 text-[15px];
+  }
+  .btn-icon {
+    @apply w-10 px-0;
+  }
+  .btn-icon.btn-sm {
+    @apply w-8;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-2xl border border-ink-200/80 bg-white;
+    box-shadow: 0 1px 2px rgba(20, 19, 17, 0.03), 0 1px 3px rgba(20, 19, 17, 0.02);
+  }
+  .card-hover {
+    transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out), border-color 0.2s;
+  }
+  .card-hover:hover {
+    @apply border-brand-200;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px -16px rgba(20, 19, 17, 0.14), 0 2px 6px rgba(238, 90, 31, 0.06);
+  }
+  .well {
+    @apply rounded-xl bg-ink-50;
+  }
+
+  /* Forms */
+  .field-label {
+    @apply mb-1.5 block text-xs font-medium text-ink-600;
+  }
+  .input {
+    @apply h-10 w-full rounded-xl border border-ink-200 bg-white px-3 text-sm text-ink-900 placeholder:text-ink-400;
+    transition: border-color 0.15s, box-shadow 0.2s;
+  }
+  .input:hover {
+    @apply border-ink-300;
+  }
+  .input:focus {
+    @apply border-brand-500 outline-none;
+    box-shadow: 0 0 0 4px rgba(238, 90, 31, 0.12);
+  }
+  .input-sm {
+    @apply h-8 rounded-lg px-2.5 text-[13px];
+  }
+
+  /* Text */
+  .eyebrow {
+    @apply text-2xs font-semibold uppercase tracking-[0.14em] text-ink-500;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .ref {
+    @apply font-mono text-[0.92em] tracking-tight;
+  }
+
+  /* Status pills */
+  .pill {
+    @apply inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium;
+  }
+  .pill-green {
+    @apply bg-emerald-50 text-emerald-700;
+  }
+  .pill-amber {
+    @apply bg-amber-50 text-amber-800;
+  }
+  .pill-red {
+    @apply bg-red-50 text-red-700;
+  }
+  .pill-blue {
+    @apply bg-blue-50 text-blue-700;
+  }
+  .pill-neutral {
+    @apply bg-ink-100 text-ink-600;
+  }
+  .pill-brand {
+    @apply bg-brand-50 text-brand-700;
+  }
+  .dot {
+    @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full;
+  }
+
+  /* Tables */
+  .table-head th {
+    @apply whitespace-nowrap border-b border-ink-200/80 bg-ink-25 px-5 py-3 text-left text-xs font-medium text-ink-500;
+  }
+  .row-hover {
+    transition: background-color 0.15s;
+  }
+  .row-hover:hover {
+    @apply bg-ink-25;
+  }
+
+  /* Scroll areas */
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: theme("colors.ink.300") transparent;
+  }
+  .scroll-area::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroll-area::-webkit-scrollbar-thumb {
+    background: theme("colors.ink.200");
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+  .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: theme("colors.ink.300");
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+html[data-overlay-open="true"] body,
+html[data-overlay-open="true"] .sheet-scroll {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- Motion */
+/* "backwards" fill keeps elements hidden during their delay but leaves no
+   transform behind afterwards, so fixed-position children are never trapped. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes scan {
+  0% {
+    transform: translateY(-10%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1010%);
+    opacity: 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes ring-fill {
+  from {
+    stroke-dashoffset: var(--ring-from);
+  }
+  to {
+    stroke-dashoffset: var(--ring-to);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 24);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  80%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+@keyframes aurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes sheen {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+@keyframes flash {
+  0% {
+    background-color: rgba(238, 90, 31, 0.13);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+.animate-fade {
+  animation: fade 0.5s ease-out backwards;
+  animation-delay: var(--d, 0ms);
+}
+.animate-pop {
+  animation: pop 0.45s var(--ease-spring) backwards;
+  animation-delay: var(--d, 0ms);
+}
+.animate-grow-x {
+  transform-origin: left center;
+  animation: grow-x 1.1s var(--ease-out) backwards;
+  animation-delay: var(--d, 120ms);
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+.animate-flash {
+  animation: flash 1.4s ease-out;
+}
+.animate-aurora {
+  animation: aurora 18s ease-in-out infinite;
+}
+
+/* Children enter one after another. */
+.stagger > * {
+  animation: rise 0.7s var(--ease-out) backwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 70ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 210ms; }
+.stagger > *:nth-child(5) { animation-delay: 280ms; }
+.stagger > *:nth-child(6) { animation-delay: 350ms; }
+.stagger > *:nth-child(7) { animation-delay: 420ms; }
+.stagger > *:nth-child(8) { animation-delay: 490ms; }
+.stagger > *:nth-child(n + 9) { animation-delay: 560ms; }
+
+.stagger-rows > * {
+  animation: fade 0.45s ease-out backwards;
+}
+.stagger-rows > *:nth-child(1) { animation-delay: 40ms; }
+.stagger-rows > *:nth-child(2) { animation-delay: 75ms; }
+.stagger-rows > *:nth-child(3) { animation-delay: 110ms; }
+.stagger-rows > *:nth-child(4) { animation-delay: 145ms; }
+.stagger-rows > *:nth-child(5) { animation-delay: 180ms; }
+.stagger-rows > *:nth-child(6) { animation-delay: 215ms; }
+.stagger-rows > *:nth-child(7) { animation-delay: 250ms; }
+.stagger-rows > *:nth-child(8) { animation-delay: 285ms; }
+.stagger-rows > *:nth-child(9) { animation-delay: 320ms; }
+.stagger-rows > *:nth-child(10) { animation-delay: 355ms; }
+.stagger-rows > *:nth-child(n + 11) { animation-delay: 390ms; }
+
+/* Loading placeholder */
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    theme("colors.ink.100") 25%,
+    theme("colors.ink.50") 50%,
+    theme("colors.ink.100") 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* A light sweep across key buttons and cards */
+.sheen {
+  position: relative;
+  overflow: hidden;
+}
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: sheen 3.8s var(--ease-out) infinite;
+  animation-delay: 1.2s;
+  pointer-events: none;
+}
+
+/* Soft pulsing halo behind "live" dots */
+.live-dot {
+  position: relative;
+}
+.live-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  animation: pulse-ring 2.2s var(--ease-out) infinite;
+}
+
+/* Animated check mark */
+.check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: draw 0.45s var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Progress ring */
+.ring-progress {
+  stroke-dashoffset: var(--ring-to);
+  animation: ring-fill 1.3s var(--ease-out) backwards;
+  animation-delay: 160ms;
+  transition: stroke-dashoffset 0.9s var(--ease-out);
+}
+
+/* Document scanner used while a contract is being read */
+.scan-line {
+  animation: scan 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* ----------------------------------------------------- Tower elevation */
+
+.tw-band {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tw-rise 0.95s var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes tw-rise {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.tw-body {
+  transition: fill 0.8s var(--ease-out), stroke 0.5s, filter 0.2s;
+}
+.tw-window {
+  animation: fade 0.6s ease-out backwards;
+  animation-delay: var(--d, 0ms);
+}
+.tw-hatch {
+  animation: flow 1.4s linear infinite;
+}
+.tw-crane {
+  transform-box: fill-box;
+  transform-origin: 72% 100%;
+  animation: tw-sway 6s ease-in-out infinite;
+}
+@keyframes tw-sway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+.tw-hit {
+  cursor: pointer;
+  outline: none;
+}
+.tw-hit:hover .tw-body,
+.tw-hit:focus-visible .tw-body {
+  filter: brightness(1.12) saturate(1.1);
+}
+.tw-select {
+  transition: opacity 0.25s, y 0.5s var(--ease-out), height 0.5s var(--ease-out);
+}
+
+/* --------------------------------------------------------- Page change */
+
+.page-enter {
+  animation: rise 0.55s var(--ease-out) backwards;
+}
+
+/* ---------------------------------------------------- Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

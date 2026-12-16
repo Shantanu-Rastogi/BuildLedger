@@ -1,0 +1,282 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   // "ADMIN" | "FINANCE" | "INVENTORY"
+  phone        String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  inventoryUpdates InventoryItem[] @relation("LastUpdatedBy")
+  inventoryLogs    InventoryLog[]
+  auditLogs        AuditLog[]
+}
+
+model CompanySetting {
+  id                  String   @id @default("default")
+  companyName         String   @default("Meridian Buildcon Pvt. Ltd.")
+  gstin               String   @default("27AABCM8492K1Z5")
+  reraRegPrefix       String   @default("P521000")
+  registeredAddress   String   @default("401, Meridian Chambers, Baner Road, Pune, Maharashtra 411045")
+  supportEmail        String   @default("collections@meridianbuildcon.in")
+  supportPhone        String   @default("+91 20 6724 8900")
+  defaultPaymentDays         Int      @default(15)
+  lateInterestRatePct        Float    @default(10.5)
+  autoReconcilePaymentEmails Boolean  @default(true)
+  ccLoanBankByDefault        Boolean  @default(true)
+  updatedAt                  DateTime @updatedAt
+}
+
+model Project {
+  id                String   @id @default(cuid())
+  code              String   @unique
+  name              String
+  tower             String
+  location          String
+  reraNumber        String
+  totalFloors       Int
+  totalUnits        Int
+  gstRate           Float    @default(5.0)
+  escrowAccountName String
+  escrowAccountNo   String
+  escrowIfsc        String
+  status            String   @default("ACTIVE") // "ACTIVE" | "COMPLETED" | "ON_HOLD"
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  milestones     Milestone[]
+  contracts      Contract[]
+  inventoryItems InventoryItem[]
+}
+
+model Milestone {
+  id              String    @id @default(cuid())
+  projectId       String
+  orderIndex      Int
+  code            String
+  name            String
+  defaultPercent  Float
+  status          String    @default("PENDING") // "PENDING" | "IN_PROGRESS" | "COMPLETED"
+  completedAt     DateTime?
+  certifiedBy     String?
+  completionNotes String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  project       Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scheduleItems PaymentScheduleItem[]
+  demandNotices DemandNotice[]
+
+  @@unique([projectId, orderIndex])
+}
+
+model Contract {
+  id                 String   @id @default(cuid())
+  contractNumber     String   @unique
+  projectId          String
+  unitNumber         String
+  floorNumber        Int
+  carpetAreaSqFt     Int
+  buyerName          String
+  buyerEmail         String
+  buyerWhatsApp      String
+  coApplicantName    String?
+  loanBankName       String?
+  loanAccountRef     String?
+  bankOfficerEmail   String?
+  totalContractValue Float
+  gstRate            Float    @default(5.0)
+  agreementDate      DateTime
+  sourceFileName     String?
+  extractedRawText   String?
+  extractionMethod   String   @default("LOCAL_PARSER") // "LOCAL_PARSER" | "GEMINI_AI" | "MANUAL"
+  status             String   @default("ACTIVE") // "ACTIVE" | "COMPLETED" | "CANCELLED"
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  project       Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scheduleItems PaymentScheduleItem[]
+  demandNotices DemandNotice[]
+}
+
+model PaymentScheduleItem {
+  id          String    @id @default(cuid())
+  contractId  String
+  milestoneId String?
+  stageOrder  Int
+  stageName   String
+  percentage  Float
+  baseAmount  Float
+  gstAmount   Float
+  totalAmount Float
+  status      String    @default("UPCOMING") // "UPCOMING" | "DEMANDED" | "PARTIAL" | "PAID" | "OVERDUE"
+  dueDate     DateTime?
+  paidAmount  Float     @default(0)
+  paidAt      DateTime?
+  paymentRef  String?
+
+  contract      Contract      @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  milestone     Milestone?    @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  demandNotices DemandNotice[]
+}
+
+model DemandNotice {
+  id             String    @id @default(cuid())
+  demandNumber   String    @unique
+  contractId     String
+  milestoneId    String
+  scheduleItemId String
+  baseAmount     Float
+  gstAmount      Float
+  totalAmount    Float
+  dueDate        DateTime
+  status         String    @default("SENT") // "SENT" | "PARTIAL" | "PAID" | "OVERDUE"
+  emailStatus    String    @default("SANDBOX") // "SENT" | "SANDBOX" | "FAILED" | "SKIPPED"
+  whatsappStatus String    @default("SANDBOX") // "SENT" | "SANDBOX" | "FAILED" | "SKIPPED"
+  bankCcStatus   String    @default("SKIPPED")
+  sentAt         DateTime  @default(now())
+  paidAmount     Float     @default(0)
+  paidAt         DateTime?
+  paymentRef     String?
+  tdsStatus      String?   @default("NOT_APPLICABLE") // "NOT_APPLICABLE" | "PENDING" | "VERIFIED"
+  tdsChallanRef  String?
+  tdsVerifiedAt  DateTime?
+
+  contract         Contract            @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  milestone        Milestone           @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  scheduleItem     PaymentScheduleItem @relation(fields: [scheduleItemId], references: [id], onDelete: Cascade)
+  notificationLogs NotificationLog[]
+}
+
+model NotificationLog {
+  id             String   @id @default(cuid())
+  demandNoticeId String
+  channel        String   // "EMAIL" | "WHATSAPP"
+  mode           String   // "LIVE" | "SANDBOX"
+  recipient      String
+  subject        String?
+  bodyPreview    String
+  payloadJson    String
+  status         String   // "DELIVERED" | "SANDBOX_LOGGED" | "FAILED"
+  providerRef    String?
+  errorMessage   String?
+  createdAt      DateTime @default(now())
+
+  demandNotice DemandNotice @relation(fields: [demandNoticeId], references: [id], onDelete: Cascade)
+}
+
+model InventoryItem {
+  id                   String   @id @default(cuid())
+  sku                  String   @unique
+  projectId            String
+  name                 String
+  category             String
+  unit                 String
+  currentQty           Float
+  minThreshold         Float
+  maxCapacity          Float
+  unitCostInr          Float
+  supplierName         String
+  storageZone          String
+  status               String   // "OUT_OF_STOCK" | "LOW_STOCK" | "OPTIMAL" | "OVERFULL"
+  manualOverrideStatus String?  // Optional explicit manager override ("OUT_OF_STOCK" | "OVERFULL" | null)
+  managerNote          String?
+  lastUpdatedById      String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  lastUpdatedBy User?          @relation("LastUpdatedBy", fields: [lastUpdatedById], references: [id], onDelete: SetNull)
+  logs          InventoryLog[]
+}
+
+model InventoryLog {
+  id             String   @id @default(cuid())
+  itemId         String
+  userId         String?
+  action         String   // "STOCK_IN" | "STOCK_OUT" | "STATUS_FLAG" | "AUDIT_ADJUST"
+  quantityDelta  Float
+  previousQty    Float
+  newQty         Float
+  previousStatus String
+  newStatus      String
+  note           String?
+  createdAt      DateTime @default(now())
+
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  user User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model MaterialRequest {
+  id              String    @id @default(cuid())
+  requestNumber   String    @unique
+  itemId          String
+  projectId       String
+  quantity        Float
+  neededBy        DateTime
+  note            String?
+  status          String    @default("PENDING") // "PENDING" | "APPROVED" | "DECLINED" | "DELIVERED"
+  requestedById   String
+  requestedByName String
+  reviewedById    String?
+  reviewedByName  String?
+  reviewedAt      DateTime?
+  reviewNote      String?
+  deliveredAt     DateTime?
+  challanRef      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model PaymentEmail {
+  id                    String   @id @default(cuid())
+  source                String   @default("WEBHOOK")
+  fromAddress           String
+  subject               String
+  bodyText              String
+  receivedAt            DateTime @default(now())
+  extractedAmount       Float?
+  extractedUtr          String?
+  extractedDemandNumber String?
+  extractedUnitNumber   String?
+  extractedBuyerName    String?
+  extractedTdsRef       String?
+  extractedBankName     String?
+  matchedDemandId       String?
+  matchedDemandNumber   String?
+  matchedBuyerName      String?
+  matchedUnitNumber     String?
+  confidence            Int      @default(0)
+  matchReasonsJson      String?
+  status                String   @default("NEEDS_REVIEW")
+  appliedAmount         Float?
+  tdsDeducted           Boolean  @default(false)
+  note                  String?
+  createdAt             DateTime @default(now())
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String?
+  userName     String
+  userRole     String
+  action       String
+  entityType   String
+  entityId     String?
+  summary      String
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
